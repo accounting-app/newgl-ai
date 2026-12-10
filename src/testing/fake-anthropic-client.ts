@@ -76,6 +76,24 @@ export function createFakeAnthropicClient(): AnthropicClient {
       };
     },
 
+    async extractDocument() {
+      return {
+        fields: {
+          vendor: "Acme Supplies",
+          documentNumber: "INV-1001",
+          date: "2026-12-01",
+          dueDate: "2026-12-31",
+          total: 125.5,
+          memo: "Office supplies",
+          lines: [
+            { description: "Paper", amount: 100 },
+            { description: "Toner", amount: 25.5 }
+          ]
+        },
+        usage: { inputTokens: 900, outputTokens: 80 }
+      };
+    },
+
     async categorizeTransactions({ accounts, transactions }): Promise<CategorizationClientResult> {
       const results = transactions.map((t) => {
         const lowerPayee = t.payee.toLowerCase();

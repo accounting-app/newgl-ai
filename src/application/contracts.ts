@@ -92,6 +92,27 @@ export interface AnthropicClient {
     accounts: Array<{ index: number; name: string; category: string }>;
     transactions: Array<{ index: number; payee: string; memo?: string; amount: number }>;
   }): Promise<CategorizationClientResult>;
+
+  /** Autofill: read one vendor invoice / receipt (PDF or image) into form fields. */
+  extractDocument(input: {
+    apiKey: string;
+    model: string;
+    mediaType: import("@/domain/models").DocumentMediaType;
+    dataBase64: string;
+  }): Promise<import("@/domain/models").DocumentExtractionClientResult>;
+}
+
+export interface DocumentExtractionService {
+  extract(params: {
+    tenantId: string;
+    mediaType: import("@/domain/models").DocumentMediaType;
+    dataBase64: string;
+    limits?: PlanLimits;
+  }): Promise<{
+    extraction: import("@/domain/models").DocumentExtraction;
+    usage: { actions: number; inputTokens: number; outputTokens: number };
+    keySource: KeySource;
+  }>;
 }
 
 export interface ColumnMappingService {

@@ -7,6 +7,7 @@ import type {
 } from "@/application/contracts";
 import type { ServiceContainer } from "@/application/service-container";
 import { CategorizationServiceImpl } from "@/application/services/categorization-service";
+import { DocumentExtractionServiceImpl } from "@/application/services/document-extraction-service";
 import { ColumnMappingServiceImpl } from "@/application/services/column-mapping-service";
 import { CredentialsServiceImpl } from "@/application/services/credentials-service";
 import { PayeeRulesServiceImpl } from "@/application/services/payee-rules-service";
@@ -47,6 +48,7 @@ export function createServiceContainer(deps: {
       usageService,
       deps.anthropicClient,
       deps.payeeRulesRepository
-    )
+    ),
+    documentExtractionService: new DocumentExtractionServiceImpl(credentialsService, usageService, deps.anthropicClient)
   };
 }

@@ -5,6 +5,7 @@ import { errorHandler } from "@/http/error-handler";
 import { internalAuth } from "@/http/middleware/internal-auth";
 import { categorizationRoutes } from "@/http/routes/categorization";
 import { columnMappingRoutes } from "@/http/routes/column-mapping";
+import { documentExtractRoutes } from "@/http/routes/document-extract";
 import { credentialsRoutes } from "@/http/routes/credentials";
 import { healthRoutes } from "@/http/routes/health";
 import { payeeRulesRoutes } from "@/http/routes/payee-rules";
@@ -25,6 +26,7 @@ export function createApp(services: ServiceContainer, internalServiceToken: stri
   credentialsRoutes(app, services);
   usageRoutes(app, services);
   columnMappingRoutes(app, services);
+  documentExtractRoutes(app, services);
   payeeRulesRoutes(app, services);
   categorizationRoutes(app, services);
 

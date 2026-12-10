@@ -28,6 +28,9 @@ const stubServices: ServiceContainer = {
     suggestNormalization: async () => ({ results: [], usage: { actions: 0, inputTokens: 0, outputTokens: 0 }, keySource: null }),
     learnRules: async () => ({ learned: 0 })
   },
+  documentExtractionService: {
+    extract: async () => ({ extraction: { vendor: null, documentNumber: null, date: null, dueDate: null, total: null, memo: null, lines: [] }, usage: { actions: 0, inputTokens: 0, outputTokens: 0 }, keySource: "platform" })
+  },
   categorizationService: {
     suggestCategorization: async () => ({ results: [], usage: { actions: 0, inputTokens: 0, outputTokens: 0 }, keySource: null })
   }
