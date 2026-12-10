@@ -1,4 +1,5 @@
 import type { AnthropicClient, CredentialsService, DocumentExtractionService, UsageService } from "@/application/contracts";
+import { AppError } from "@/shared/errors";
 import type { DocumentExtraction, DocumentExtractionRaw, DocumentMediaType, PlanLimits } from "@/domain/models";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -62,12 +63,19 @@ export class DocumentExtractionServiceImpl implements DocumentExtractionService 
       await this.usageService.assertWithinQuota(params.tenantId, params.limits);
     }
 
-    const result = await this.anthropicClient.extractDocument({
-      apiKey: resolved.apiKey,
-      model: resolved.model,
-      mediaType: params.mediaType,
-      dataBase64: params.dataBase64
-    });
+    let result: Awaited<ReturnType<AnthropicClient["extractDocument"]>>;
+    try {
+      result = await this.anthropicClient.extractDocument({
+        apiKey: resolved.apiKey,
+        model: resolved.model,
+        mediaType: params.mediaType,
+        dataBase64: params.dataBase64
+      });
+    } catch (error) {
+      // The provider refused or the answer was not usable: say so plainly instead of a bare 500.
+      console.error("[document-extract]", error instanceof Error ? error.message : error);
+      throw new AppError("The AI service could not read this file. Check the AI key in settings or try another file.", 502);
+    }
 
     await this.usageService.recordUsage({
       tenantId: params.tenantId,

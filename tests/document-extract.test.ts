@@ -29,3 +29,17 @@ describe("validateExtraction", () => {
     expect(validateExtraction({ lines: [{ description: "a", amount: 1.1 }, { description: "b", amount: 2.2 }] }).total).toBe(3.3);
   });
 });
+
+describe("provider failure", () => {
+  test("a refused call becomes a clear 502, not a bare 500", async () => {
+    const { DocumentExtractionServiceImpl } = await import("../src/application/services/document-extraction-service");
+    const service = new DocumentExtractionServiceImpl(
+      { resolveKey: async () => ({ apiKey: "bad", source: "byok", model: "m", enforceQuota: false }) } as never,
+      { recordUsage: async () => {}, assertWithinQuota: async () => {} } as never,
+      { extractDocument: async () => { throw new Error("Anthropic returned 401"); } } as never
+    );
+    const failure = await service.extract({ tenantId: "t", mediaType: "application/pdf", dataBase64: "AAAA" }).catch((e) => e);
+    expect(failure.statusCode).toBe(502);
+    expect(failure.message).toContain("could not read this file");
+  });
+});
