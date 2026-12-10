@@ -242,3 +242,43 @@ export const usageQuerySchema = z.object({
 export const errorResponseSchema = z.object({
   error: z.object({ message: z.string() })
 });
+
+// Autofill from file (Bill/Expense pop-up): a vendor invoice or receipt read by the model.
+export const DOCUMENT_MEDIA_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"] as const;
+export type DocumentMediaType = (typeof DOCUMENT_MEDIA_TYPES)[number];
+
+export const documentExtractInputSchema = z.object({
+  tenantId: z.string().uuid(),
+  mediaType: z.enum(DOCUMENT_MEDIA_TYPES),
+  // 10 MB of file is about 13.4 million base64 characters.
+  dataBase64: z.string().min(16).max(14_000_000),
+  monthlyAiActions: z.number().int().positive().optional(),
+  monthlyTokenCap: z.number().int().positive().optional()
+});
+
+/** What the model read from the document, before the service validates it. */
+export type DocumentExtractionRaw = {
+  vendor?: unknown;
+  documentNumber?: unknown;
+  date?: unknown;
+  dueDate?: unknown;
+  total?: unknown;
+  memo?: unknown;
+  lines?: unknown;
+};
+
+export type DocumentExtractionClientResult = {
+  fields: DocumentExtractionRaw;
+  usage: { inputTokens: number; outputTokens: number };
+};
+
+/** Validated: every field is the right type or null, never trusted free text. */
+export type DocumentExtraction = {
+  vendor: string | null;
+  documentNumber: string | null;
+  date: string | null;
+  dueDate: string | null;
+  total: number | null;
+  memo: string | null;
+  lines: Array<{ description: string; amount: number }>;
+};

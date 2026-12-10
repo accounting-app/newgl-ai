@@ -184,6 +184,7 @@ describe("categorization service + /internal/ai/categorize", () => {
     const maliciousClient = {
       suggestColumnMapping: async () => ({ mapping: {}, usage: { inputTokens: 0, outputTokens: 0 } }),
       normalizePayees: async () => ({ results: [], usage: { inputTokens: 0, outputTokens: 0 } }),
+      extractDocument: async () => ({ fields: {}, usage: { inputTokens: 0, outputTokens: 0 } }),
       categorizeTransactions: async () => ({
         results: [
           { index: 0, accountIndex: 99, confidence: 0.9 }, // out of range
@@ -228,6 +229,7 @@ describe("categorization service + /internal/ai/categorize", () => {
     const merchantClient = {
       suggestColumnMapping: async () => ({ mapping: {}, usage: { inputTokens: 0, outputTokens: 0 } }),
       normalizePayees: async () => ({ results: [], usage: { inputTokens: 0, outputTokens: 0 } }),
+      extractDocument: async () => ({ fields: {}, usage: { inputTokens: 0, outputTokens: 0 } }),
       categorizeTransactions: async () => ({
         results: [
           { index: 0, accountIndex: 0, confidence: 0.9, merchant: { name: " Office Depot ", description: "Office supplies retailer.", website: "https://www.OfficeDepot.com/" } },
